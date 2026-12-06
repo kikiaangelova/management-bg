@@ -214,7 +214,7 @@ function wrapSections(root){
       if(box) box.appendChild(n);
     }
   });
-  const rules=[[/^Цели на урока/,"goals","Цели на урока"],[/^Въпроси за дискусия/,"disc","Да обсъдим"],[/^Ключови термини/,"terms","Речник"],[/^Практическа задача/,"task","Практическа задача"],[/^Тест$/,"task","Тест"],[/^Оценяване$/,"grade","Скала"]];
+  const rules=[[/^Цели на урока/,"goals","Цели на урока"],[/^Въпроси за дискусия/,"disc","Да обсъдим"],[/^Ключови термини/,"terms","Речник"],[/^Практическа задача/,"task","Практическа задача"],[/^Домашна работа/,"task","Домашна работа"],[/^Тест$/,"task","Тест"],[/^Оценяване$/,"grade","Скала"]];
   root.querySelectorAll("section.s2").forEach(s=>{
     const t=s.querySelector("h2").textContent.trim();
     for(const [re,cls,label] of rules){ if(re.test(t)){ s.classList.add("box",cls); s.insertAdjacentHTML("afterbegin",`<span class="tag">${label}</span>`); break; } }
