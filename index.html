@@ -91,6 +91,10 @@ article blockquote.try p>strong:first-child{display:none}
 .card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(23,27,41,.08)}
 .card b{font-family:Montserrat;font-size:12px;letter-spacing:.1em;color:var(--muted)}
 .card div{font-family:Montserrat;font-weight:700;font-size:17px;line-height:1.3;margin-top:4px}
+.opts{margin:10px 0 24px;max-width:760px}
+.opt{display:flex;gap:10px;align-items:baseline;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin:7px 0;line-height:1.45}
+.opt b{font-family:Montserrat;color:var(--accent);min-width:22px;flex:none}
+article p,article li,article td{overflow-wrap:anywhere}
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:30px 0}
 .how div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
 .how b{font-family:Montserrat;display:block;margin-bottom:4px}
@@ -104,6 +108,18 @@ article blockquote.try p>strong:first-child{display:none}
   .hero h1{font-size:30px}.hero .num{font-size:56px;right:16px}
   .cover h1{font-size:38px}
   .how{grid-template-columns:1fr}
+  html,body{font-size:17px}
+  .hero{padding:64px 0 30px}
+  .tabs{flex-wrap:wrap}
+  .tabs button{margin-left:0}
+  article table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .box{padding:6px 16px 14px}
+  .opt{padding:10px 12px}
+  .pager{flex-direction:column}
+  .pager a{max-width:100%}
+  .workbar{position:static;margin:-14px 0 22px;border-radius:14px}
+  .workbar span{min-width:100%;font-size:12px}
+  .workbar button{padding:7px 12px;font-size:12px}
 }
 @media print{
   nav.side,.burger,.tabs,.pager{display:none!important}
@@ -111,6 +127,24 @@ article blockquote.try p>strong:first-child{display:none}
   .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:24px 0}
   .box,.diagram,table{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.box.research{background:#e9f2fd;border-color:#2f6fc4} .box.research .tag{background:#2f6fc4}
+.box.creative{background:var(--goldS);border-color:var(--gold)} .box.creative .tag{background:#c97a00}
+.ans{width:100%;min-height:90px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);resize:vertical;margin:8px 0 18px;display:block}
+.ans:focus,.cell:focus,.fld:focus{outline:none;border-color:var(--accent)}
+.ans.short{min-height:46px}
+.fld{border:0;border-bottom:2px solid var(--line);font:inherit;font-size:16px;padding:2px 4px;min-width:120px;background:transparent;color:var(--ink)}
+td.cell{background:#fff!important;min-width:90px;cursor:text}
+td.cell:empty:before{content:"✎";color:#c9c3b5}
+.opt{cursor:pointer;user-select:none;transition:background .15s,border-color .15s}
+.opt:hover{border-color:var(--accent)}
+.opt.sel{border-color:var(--accent);background:var(--accentS)}
+.opt.sel b:after{content:" ✓"}
+.workbar{position:sticky;top:0;z-index:15;background:#171b29;color:#fff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-radius:0 0 14px 14px;margin:-34px 0 26px;font-family:Montserrat;font-size:13px}
+.workbar span{flex:1;min-width:160px;opacity:.85}
+.workbar button{background:#fff;color:#171b29;border:0;border-radius:999px;padding:8px 14px;font-family:Montserrat;font-weight:700;font-size:13px;cursor:pointer}
+.workbar button.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5)}
+.saved{opacity:0;transition:opacity .3s} .saved.on{opacity:1}
+@media print{ .opt{border:0;padding:2px 0;margin:2px 0} .workbar{display:none!important} .ans{border:1px solid #999;min-height:60px} }
 </style>
 </head>
 <body>
@@ -197,6 +231,11 @@ async function renderModule(i,kind){
   main.innerHTML=`<div class="wrap" style="padding-top:60px">Зареждане…</div>`;
   let md; try{ md=await getMd(`${slug}/${file}`);}catch(e){ main.innerHTML=`<div class="wrap" style="padding-top:60px">Файлът не можа да се зареди.</div>`; return; }
   md=md.replace(/^# .*\n/,"");
+  // Отговорите а) б) в) г) да стоят всеки на свой ред, а не слепени в един абзац
+  md=md.replace(/(?:^[а-е]\) .*(?:\n|$))+/gm,blk=>{
+    const rows=blk.trim().split("\n").map(l=>{const m=l.match(/^([а-е]\))\s+(.*)$/);return `<div class="opt"><b>${m[1]}</b><span>${marked.parseInline(m[2])}</span></div>`;});
+    return `<div class="opts">${rows.join("")}</div>\n\n`;
+  });
   const html=marked.parse(md,{gfm:true});
   main.innerHTML=`
   <header class="hero"><div class="wrap">
@@ -220,6 +259,7 @@ async function renderModule(i,kind){
   });
   wrapSections(art);
   art.querySelectorAll("blockquote").forEach(q=>{ if(/^Опитай сам/.test(q.textContent.trim())) q.className="try"; });
+  makeInteractive(art,rs?"mg:resursi:zadachi":`mg:${i+1}:${kind}`,title,rs?"zadachi":kind);
   const hex=PARTS[p].hex;
   mermaid.initialize({startOnLoad:false,theme:"base",fontFamily:"PT Sans",themeVariables:{
     primaryColor:"#ffffff",primaryBorderColor:hex,primaryTextColor:"#1f2433",lineColor:hex,
@@ -228,6 +268,93 @@ async function renderModule(i,kind){
     cScale0:hex,cScale1:"#f2a531",cScale2:"#8a3fb4",cScale3:"#2f6fd1",cScale4:"#c2185b",cScale5:"#0e8a7e"}});
   try{ await mermaid.run({nodes:art.querySelectorAll(".mermaid")}); }catch(e){ console.warn(e); }
   window.scrollTo(0,0);
+}
+function store(){ try{ const k="__t"; localStorage.setItem(k,"1"); localStorage.removeItem(k); return localStorage; }catch(e){ return null; } }
+const MEM={};
+function load(key){ const st=store(); try{ return JSON.parse((st&&st.getItem(key))||MEM[key]||"{}"); }catch(e){ return {}; } }
+function save(key,data){ const v=JSON.stringify(data); MEM[key]=v; const st=store(); try{ st&&st.setItem(key,v); }catch(e){} const f=document.querySelector(".saved"); if(f){ f.classList.add("on"); clearTimeout(f._t); f._t=setTimeout(()=>f.classList.remove("on"),1200); } }
+function makeInteractive(art,key,title,kind){
+  const data=load(key); let n=0; const id=()=>"f"+(n++);
+  const bind=(el,prop)=>{ const k=id(); el.dataset.k=k; if(data[k]!=null) el[prop]=data[k];
+    el.addEventListener("input",()=>{ data[k]=el[prop]; save(key,data); }); };
+  // Име / Клас / Дата
+  art.querySelectorAll("p").forEach(p=>{ if(/^Име:/.test(p.textContent.trim())){
+    p.innerHTML=`<b>Име:</b> <input class="fld" data-l="Име"> &nbsp; <b>Клас:</b> <input class="fld" style="min-width:60px" data-l="Клас"> &nbsp; <b>Дата:</b> <input class="fld" type="date" data-l="Дата">`;
+    p.querySelectorAll("input").forEach(x=>bind(x,"value")); }});
+  // inline blanks "Нужда: ____"
+  art.querySelectorAll("p").forEach(p=>{ if(/_{6,}/.test(p.textContent) && p.textContent.replace(/_/g,"").trim()){
+    p.innerHTML=p.innerHTML.replace(/_{6,}/g,'<input class="fld" style="width:60%">'); p.querySelectorAll("input.fld:not([data-k])").forEach(x=>bind(x,"value")); }});
+  // groups of <hr> (lines of underscores) -> textarea
+  [...art.querySelectorAll("hr")].forEach(h=>{ if(!h.isConnected)return; let cnt=1; let nx=h.nextElementSibling;
+    while(nx&&nx.tagName==="HR"){ const d=nx; nx=nx.nextElementSibling; d.remove(); cnt++; }
+    const t=document.createElement("textarea"); t.className="ans"+(cnt<2?" short":""); t.rows=Math.max(2,cnt*2); t.placeholder="Твоят отговор…";
+    h.replaceWith(t); bind(t,"value"); });
+  // paragraphs "Задача N" -> textarea after
+  art.querySelectorAll("p").forEach(p=>{ if(/^Задача \d/.test(p.textContent.trim())){ const nx=p.nextElementSibling; if(nx&&(nx.tagName==="TABLE"||nx.tagName==="TEXTAREA"))return; const t=document.createElement("textarea"); t.className="ans"; t.placeholder="Твоят отговор…"; const after=(nx&&(nx.tagName==="UL"||nx.tagName==="OL")&&!nx.querySelector("input,textarea"))?nx:p; after.after(t); bind(t,"value"); }});
+  // "Опитай сам" -> textarea after
+  art.querySelectorAll("blockquote.try").forEach(q=>{ const t=document.createElement("textarea"); t.className="ans"; t.placeholder="Запиши тук какво откри…"; q.appendChild(t); bind(t,"value"); });
+  // research / creative boxes in tasks: one big textarea each
+  art.querySelectorAll(".box.research,.box.creative").forEach(b=>{ const t=document.createElement("textarea"); t.className="ans"; t.rows=6; t.placeholder=b.classList.contains("research")?"Бележки от проучването, линкове, изводи…":"Идея, сценарий, линк към видео или Canva…"; b.appendChild(t); bind(t,"value"); });
+  // empty table cells -> editable
+  art.querySelectorAll("td").forEach(td=>{ if(!td.textContent.trim()&&!td.querySelector("*")){ td.classList.add("cell"); td.contentEditable="true"; bind(td,"innerText"); }});
+  // options -> selectable
+  art.querySelectorAll(".opts").forEach(g=>{ const k=id(); const opts=[...g.querySelectorAll(".opt")];
+    const set=v=>opts.forEach((o,j)=>o.classList.toggle("sel",j===v));
+    if(data[k]!=null) set(data[k]);
+    opts.forEach((o,j)=>o.addEventListener("click",()=>{ data[k]=data[k]===j?null:j; set(data[k]); save(key,data); })); g.dataset.k=k; });
+  // Урокът няма ред за име и клас, а без тях предаването спира. Добавяме го най-горе.
+  // Свързваме го последен, за да не се разместят вече записаните отговори на учениците.
+  if(!art.querySelector('input.fld[data-l="Име"]')){
+    const p=document.createElement("p");
+    p.innerHTML=`<b>Име:</b> <input class="fld" data-l="Име"> &nbsp; <b>Клас:</b> <input class="fld" style="min-width:60px" data-l="Клас"> &nbsp; <b>Дата:</b> <input class="fld" type="date" data-l="Дата">`;
+    art.prepend(p); p.querySelectorAll("input").forEach(x=>bind(x,"value"));
+  }
+  // „1. ____ 2. ____ 3. ____“ на един ред става списък и празните места оставаха само черти.
+  // Свързваме ги накрая, за да не се разместят вече записаните отговори.
+  art.querySelectorAll("li").forEach(li=>{ if(/_{6,}/.test(li.innerHTML)&&!li.querySelector("input,textarea")){
+    li.innerHTML=li.innerHTML.replace(/_{6,}/g,'<input class="fld" style="width:85%">').replace(/\s(\d+\.)\s/g,"<br>$1 ");
+    li.querySelectorAll("input.fld:not([data-k])").forEach(x=>bind(x,"value")); }});
+  // toolbar
+  const bar=document.createElement("div"); bar.className="workbar";
+  bar.innerHTML=`<span>✎ Пиши направо тук. Записва се на това устройство. Накрая натисни „Предай на учителя“. <b class="saved">Записано ✓</b></span>
+    <button data-a="send">Предай на учителя</button><button data-a="dl" class="ghost">Изтегли</button><button data-a="pr" class="ghost">Печат</button><button data-a="cl" class="ghost">Изчисти</button>`;
+  art.parentElement.insertBefore(bar,art);
+  bar.addEventListener("click",e=>{ const a=e.target.dataset.a; if(!a)return;
+    if(a==="pr") window.print();
+    if(a==="cl"){ if(!confirmClear(bar))return; for(const k in data) delete data[k]; save(key,data); const id=key.split(":")[1]; isNaN(+id)?renderModule(id):renderModule(+id-1,kind); }
+    if(a==="dl") download(art,title,kind);
+    if(a==="send") sendToTeacher(art,title,kind,e.target); });
+}
+const FORM="https://docs.google.com/forms/d/e/1FAIpQLScFBXhAiW89wryW_Nn52T03g4i61B0j1v0WUo-drw7iGtmmeg/formResponse";
+async function sendToTeacher(art,title,kind,btn){
+  const nm=art.querySelector('input.fld[data-l="Име"]'), cl=art.querySelector('input.fld[data-l="Клас"]');
+  const name=(nm&&nm.value.trim())||"", klas=(cl&&cl.value.trim())||"";
+  if(!name||!klas){ btn.textContent="Попълни име и клас горе"; const f=(nm&&!name)?nm:cl; if(f){ f.focus(); f.scrollIntoView({block:"center"}); } setTimeout(()=>btn.textContent="Предай на учителя",3000); return; }
+  if(btn.dataset.ok!=="1"){ btn.dataset.ok="1"; btn.textContent="Натисни пак, за да изпратиш"; setTimeout(()=>{btn.dataset.ok="";btn.textContent="Предай на учителя";},4000); return; }
+  btn.dataset.ok=""; btn.disabled=true; btn.textContent="Изпращане…";
+  const body=new URLSearchParams({"entry.1079704886":name,"entry.1458651083":klas,"entry.1508682010":"Мениджмънт · "+title+" · "+(kind==="zadachi"?"Задачи и тест":"Урок"),"entry.985749297":buildText(art,title,kind)});
+  try{ await fetch(FORM,{method:"POST",mode:"no-cors",body}); btn.textContent="Изпратено ✓"; }
+  catch(e){ btn.textContent="Няма връзка. Опитай пак"; btn.disabled=false; }
+}
+function confirmClear(bar){ if(bar.dataset.c==="1"){ bar.dataset.c=""; return true; } bar.dataset.c="1"; const b=bar.querySelector('[data-a="cl"]'); b.textContent="Сигурен ли си? Натисни пак"; setTimeout(()=>{ b.textContent="Изчисти"; bar.dataset.c=""; },3000); return false; }
+function buildText(art,title,kind){
+  const L=[`Основи на мениджмънта · ${title} · ${kind==="zadachi"?"Задачи и тест":"Урок"}`,""];
+  art.querySelectorAll("input.fld[data-l]").forEach(x=>L.push(`${x.dataset.l}: ${x.value}`)); L.push("");
+  const walk=art.querySelectorAll("h2,h3,p,.opts,textarea.ans,table,input.fld:not([data-l])");
+  walk.forEach(el=>{
+    if(el.tagName==="H2"||el.tagName==="H3") L.push("\n== "+(el.closest(".box")&&el.closest(".box").querySelector(".tag")&&el.tagName==="H2"?"":"")+el.textContent.replace(/^(Практическа задача|Поръчка от клиента|Изследване|Творческа задача|Речник|Тест)(?=[^\s:])/,"").trim()+" ==");
+    else if(el.tagName==="P"){ const t=el.textContent.trim(); if(/^\d+\.\s*\(/.test(t)) L.push("\n"+t); else if(/^Задача \d/.test(t)||(el.nextElementSibling&&el.nextElementSibling.tagName==="TEXTAREA")) L.push("\n"+(t.length>220?t.slice(0,220)+"…":t)); }
+    else if(el.classList.contains("opts")){ const s=el.querySelector(".opt.sel"); L.push("Избран отговор: "+(s?s.querySelector("b").textContent+" "+s.querySelector("span").textContent.trim():"(няма)")); }
+    else if(el.tagName==="TEXTAREA"){ L.push(el.value.trim()||"(няма отговор)"); }
+    else if(el.tagName==="INPUT"){ if(el.value.trim()) L.push("→ "+el.value.trim()); }
+    else if(el.tagName==="TABLE"&&el.querySelector("td.cell")){ el.querySelectorAll("tr").forEach(tr=>L.push([...tr.children].map(c=>c.innerText.trim()).join(" | "))); }
+  });
+  return L.join("\n");
+}
+function download(art,title,kind){
+  const blob=new Blob([buildText(art,title,kind)],{type:"text/plain;charset=utf-8"}); const a=document.createElement("a");
+  const nm=(art.querySelector('input.fld[data-l="Име"]')?.value||"ucenik").replace(/\s+/g,"_");
+  a.href=URL.createObjectURL(blob); a.download=`${title.slice(0,40)}_${nm}.txt`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
 }
 function renderCover(){
   setAccent(0); renderSide(-1);
