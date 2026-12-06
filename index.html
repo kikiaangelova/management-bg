@@ -159,7 +159,8 @@ import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 const PARTS=[
   {name:"Част I. Основи на управлението",color:"var(--p1)",soft:"var(--p1s)",hex:"#2f6fd1"},
   {name:"Част II. Мениджърът и решението",color:"var(--p2)",soft:"var(--p2s)",hex:"#0e8a7e"},
-  {name:"Част III. Организацията и средата",color:"var(--p3)",soft:"var(--p3s)",hex:"#c2185b"}
+  {name:"Част III. Организацията и средата",color:"var(--p3)",soft:"var(--p3s)",hex:"#c2185b"},
+  {name:"Част IV. Стратегия, предприемачество и ресурси",color:"#8a3fb4",soft:"#f4eafa",hex:"#8a3fb4"}
 ];
 const MODS=[
  ["modul-01-biznes-osnovi","Преговор: бизнес основи преди мениджмънта",0],
@@ -171,7 +172,10 @@ const MODS=[
  ["modul-07-upravlenska-misal","Еволюция на управленската мисъл",2],
  ["modul-08-sreda","Външна и вътрешна среда и международен контекст",2],
  ["modul-09-kultura","Корпоративна култура: заявено и реално поведение",2],
- ["modul-10-etika","Етика, stakeholders и корпоративна отговорност",2]
+ ["modul-10-etika","Етика, stakeholders и корпоративна отговорност",2],
+ ["modul-11-ustoychivost","Устойчивост, зелени практики и управленски компромиси",2],
+ ["modul-12-predpriemachestvo","Предприемачеството като управленски процес",3],
+ ["modul-13-resursi-i-byudzhet","Ресурсно-бюджетен управленски казус",3]
 ];
 const pad=i=>String(i+1).padStart(2,"0");
 const side=document.getElementById("side"), main=document.getElementById("main");
@@ -362,7 +366,7 @@ function renderCover(){
   PARTS.forEach((p,pi)=>{
     let cards=""; MODS.forEach(([s,t,mp],i)=>{ if(mp!==pi)return;
       cards+=`<a class="card" style="border-top-color:${p.hex}" href="#/${i+1}/urok"><b>МОДУЛ ${pad(i)}</b><div>${t}</div></a>`;});
-    parts+=`<div class="partcard"><h2><i style="background:${p.hex}">${["I","II","III"][pi]}</i>${p.name.replace(/^Част [IV]+\. /,"")}</h2><div class="cards">${cards}</div></div>`;
+    parts+=`<div class="partcard"><h2><i style="background:${p.hex}">${["I","II","III","IV","V","VI","VII"][pi]}</i>${p.name.replace(/^Част [IV]+\. /,"")}</h2><div class="cards">${cards}</div></div>`;
   });
   const chain=["Цел","Ресурси","Роли","Процес","Решение","Резултат","Показател"].map(x=>`<span>${x}</span>`).join("<i>→</i>");
   main.innerHTML=`
@@ -370,7 +374,7 @@ function renderCover(){
   <div class="wrap">
     <div class="kicker">Курс за 10. до 12. клас · учебна 2026/2027 година</div>
     <h1>Основи на мениджмънта: от бизнес основите до управленското решение</h1>
-    <p class="lead">Десет модула с български примери, схеми, практически задачи и тестове. Бюджети в евро, реални фирми и казуси от днешна България.</p>
+    <p class="lead">${MODS.length} модула с български примери, схеми, практически задачи и тестове. Бюджети в евро, реални фирми и казуси от днешна България.</p>
     <div class="chain">${chain}</div>
     <div class="by">Кирилка Ангелова</div>
   </div></header>
